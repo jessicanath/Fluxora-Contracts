@@ -319,3 +319,5 @@ After successful deployment:
 - [Soroban CLI Reference](https://developers.stellar.org/docs/smart-contracts/guides/cli)
 - [Fluxora README](../README.md)
 - [Deployment Script](../script/deploy-testnet.sh)
+
+See [Factory Policy Philosophy](./factory.md) for details on using the factory for treasury policies.

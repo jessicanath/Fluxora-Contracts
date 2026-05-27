@@ -1,36 +1,37 @@
-# Treasury Policy Factory Contract
+# Factory Policy Philosophy
 
-The `fluxora_factory` contract is an optional wrapper around `FluxoraStream` designed specifically to enforce treasury compliance policies during stream creation.
+The Fluxora factory contract (`contracts/factory/src/lib.rs`) serves as a treasury-policy layer on top of the main stream contract. It provides administrative controls for operators deploying payment streams.
 
-## Overview
+## Factory vs. Direct-Contract Usage
+- **Direct-Contract**: Users interact directly with `contracts/stream/src/lib.rs`. There are no caps or allowlists enforced at the contract level other than standard validations.
+- **Factory**: Used by protocol treasuries or integrators to enforce limits on stream creation. Streams created via the factory must pass policy checks (cap, duration, allowlist).
 
-The base `FluxoraStream` contract is highly composable and intentionally un-opinionated about things like maximum stream sizes, minimum durations, and recipient identities. This makes it ideal as a protocol primitive. However, treasuries managing large token reserves often require strict operational policies. 
+## Configuration Parameters
 
-The `fluxora_factory` acts as a proxy entrypoint to enforce these policies:
-- **Recipient Allowlist**: Streams can only be created for recipients explicitly allowlisted by the admin.
-- **Deposit Caps**: Enforces a `MaxDepositCap` on the total `deposit_amount` of a single stream.
-- **Minimum Duration**: Enforces a `MinDuration` (i.e. `end_time - start_time >= min_duration`), preventing overly short or instantaneous streams.
+### `set_cap(max_deposit)`
+Defines the maximum `deposit_amount` allowed for any single stream created through the factory. If a stream exceeds this cap, creation reverts.
 
-## Important Bypass Warning
+### `set_min_duration(duration)`
+Ensures that streams created via the factory run for at least `duration` seconds. This prevents creating overly short streams to bypass treasury rules.
 
-> [!WARNING]
-> Because the underlying `FluxoraStream` contract does not natively enforce these policies, **they are only enforced if the stream is created by routing through the factory contract.** 
-> 
-> If a user (e.g. the treasury multi-sig itself) directly calls `create_stream` on the `FluxoraStream` contract, these policies will be bypassed. To truly lock down treasury funds, the token vault or multi-sig must be configured to *only* approve transactions that invoke the `fluxora_factory` contract.
+### `set_allowlist(address, bool)`
+When enabled, only allowlisted addresses can act as senders or recipients. If disabled, anyone can create streams as long as other policies are met.
 
-## Architecture & CEI
+## Error Codes
+- `PolicyExceededCap`: The `deposit_amount` exceeds the factory's `max_deposit`.
+- `PolicyDurationTooShort`: The stream duration is less than `min_duration`.
+- `PolicyNotAllowlisted`: The sender or recipient is not on the factory allowlist.
 
-The factory contract follows the Checks-Effects-Interactions (CEI) pattern implicitly:
-1. **Checks**: Validates the recipient against the allowlist, and bounds the deposit and duration against the configured caps.
-2. **Effects**: No local persistent state changes occur during a successful stream creation.
-3. **Interactions**: Makes a cross-contract call to `FluxoraStream::create_stream`.
+## Multi-Factory Deployment Patterns
+Operators can deploy multiple factories pointing to the same core stream contract. For example:
+- **Employee Treasury Factory**: Strict allowlist, high caps, minimum duration of 1 year.
+- **Grants Factory**: Relaxed allowlist, lower caps, minimum duration of 3 months.
 
-The sender must authorize the invocation. The factory passes the sender to the stream contract, requiring the sender to also authorize the cross-contract call.
+## Example: Soroban CLI
+```bash
+# Set factory max deposit cap to 10,000 USDC
+soroban contract invoke --id $FACTORY_ID --source admin -- set_cap --max_deposit 100000000000
 
-## Admin Controls
-
-The factory has an `Admin` key managed via `set_admin`. The admin can:
-- Call `set_allowlist` to grant or revoke recipient eligibility.
-- Call `set_cap` to update the max deposit limit.
-- Call `set_min_duration` to update the minimum duration requirement.
-- Call `set_stream_contract` to upgrade or switch the underlying stream primitive if a new version is deployed.
+# Set minimum duration to 30 days
+soroban contract invoke --id $FACTORY_ID --source admin -- set_min_duration --duration 2592000
+```

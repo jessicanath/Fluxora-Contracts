@@ -619,3 +619,5 @@ Error handling is verified by tests in `contracts/stream/src/test.rs`:
 | Error code changes | Low | High | Versioning in client SDKs |
 | Missing error cases | Low | Medium | Comprehensive test coverage |
 | Client mishandling | Medium | Medium | This documentation |
+
+For factory-specific policy errors (e.g. cap exceeded, not allowlisted), see [Factory Policy Philosophy](./factory.md).
