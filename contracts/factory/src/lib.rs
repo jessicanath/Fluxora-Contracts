@@ -1,3 +1,9 @@
+//! Fluxora Factory Contract
+//!
+//! This contract provides a treasury-policy layer on top of the main stream contract.
+//! It enforces configuration parameters such as maximum deposit caps, minimum stream
+//! durations, and recipient allowlists. For more details on the design rationale
+//! and multi-factory deployment patterns, see `docs/factory.md`.
 #![no_std]
 
 use fluxora_stream::FluxoraStreamClient;
