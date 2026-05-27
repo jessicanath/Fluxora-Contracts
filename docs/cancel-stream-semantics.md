@@ -67,3 +67,5 @@ Integration tests (`contracts/stream/tests/integration_suite.rs`):
 1. Token trust model: cancellation depends on configured token contract transfer behavior.
 2. CEI ordering reduces reentrancy risk by persisting cancel state before transfer, but cannot fully mitigate a malicious token that violates assumptions.
 3. Event payload does not include refund amount or timestamp; indexers must read stream state to reconstruct these values.
+
+If a stream is cancelled while a recipient update is pending, the pending update is discarded as part of the terminal state semantics.

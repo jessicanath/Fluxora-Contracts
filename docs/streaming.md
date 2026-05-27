@@ -921,3 +921,6 @@ This documentation is verified against implementation in [protocol-narrative-cod
 - ✅ Zero contradictions found
 
 Last verified: 2026-03-27
+
+### Recipient Update Delay
+Updating a stream's recipient requires a two-phase commit: the sender proposes the update, and after a governance-defined delay (in ledgers), the current recipient must accept the update. This prevents immediate fund redirection if the sender's key is compromised.
