@@ -1,3 +1,12 @@
+//! Fluxora Stream Contract
+//!
+//! This contract implements the core streaming logic, including pause-state semantics.
+//! There are three pause levels:
+//! - GlobalEmergencyPaused: Blocks creation, modifications, and all withdrawals.
+//! - CreationPaused: Blocks only new stream creation.
+//! - StreamPaused (individual): Blocks withdrawals for a specific stream.
+//!
+//! For detailed pause-state semantics, see `docs/pause-semantics.md`.
 #![no_std]
 
 mod accrual;
