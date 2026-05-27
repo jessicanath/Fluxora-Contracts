@@ -348,3 +348,5 @@ Commit message suggestion: `docs: add event schema and topics for indexers`
 
 If you change event topics or payloads in the contract, update this document and
 include updated example snapshots in the PR.
+
+For events related to protocol pauses (`paused_ctl`, `pr_pause`, `pr_resume`), see [Pause-State Semantics](./pause-semantics.md).
